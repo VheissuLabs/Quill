@@ -11,9 +11,11 @@ use App\Mcp\Tools\Billing\DeletePaymentTool;
 use App\Mcp\Tools\Billing\DeleteWorkTypeTool;
 use App\Mcp\Tools\Billing\DuplicateInvoiceTool;
 use App\Mcp\Tools\Billing\ListWorkTypesTool;
+use App\Mcp\Tools\Billing\PauseInvoiceTool;
 use App\Mcp\Tools\Billing\RecordPaymentTool;
 use App\Mcp\Tools\Billing\RemoveInvoiceLineTool;
 use App\Mcp\Tools\Billing\ReorderInvoiceLinesTool;
+use App\Mcp\Tools\Billing\ResumeInvoiceTool;
 use App\Mcp\Tools\Billing\SendInvoiceTool;
 use App\Mcp\Tools\Billing\ShowBillingSettingsTool;
 use App\Mcp\Tools\Billing\UpdateBillingSettingsTool;
@@ -178,6 +180,26 @@ test('a draft invoice cannot be voided', function () {
     QuillServer::actingAs($user)->tool(VoidInvoiceTool::class, ['invoice_id' => $invoice->id])->assertHasErrors();
 
     expect($invoice->fresh()->status)->toBe(InvoiceStatus::Draft);
+});
+
+test('it pauses and resumes an invoice that sends automatically', function () {
+    [$user, $organization, $client] = billingToolMember();
+    $invoice = Invoice::factory()->for($organization)->for($client)->create(['closes_at' => now()->addWeek()]);
+
+    QuillServer::actingAs($user)->tool(PauseInvoiceTool::class, ['invoice_id' => $invoice->id])->assertOk();
+    expect($invoice->fresh()->paused_at)->not->toBeNull();
+
+    QuillServer::actingAs($user)->tool(ResumeInvoiceTool::class, ['invoice_id' => $invoice->id])->assertOk();
+    expect($invoice->fresh()->paused_at)->toBeNull();
+});
+
+test('an invoice that does not send automatically cannot be paused by tool', function () {
+    [$user, $organization, $client] = billingToolMember();
+    $invoice = billingToolInvoice($organization, $client);
+
+    QuillServer::actingAs($user)->tool(PauseInvoiceTool::class, ['invoice_id' => $invoice->id])->assertHasErrors();
+
+    expect($invoice->fresh()->paused_at)->toBeNull();
 });
 
 test('it duplicates an invoice with its lines', function () {
