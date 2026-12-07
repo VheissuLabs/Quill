@@ -105,6 +105,32 @@ test('an empty period is deleted without email', function () {
     Notification::assertNothingSent();
 });
 
+test('a paused draft is not sent at close and becomes a manual draft', function () {
+    Notification::fake();
+    [$draft, , $client] = cycleWorkspace(invoice: ['paused_at' => '2026-11-20 12:00:00']);
+    addLine($draft);
+
+    runBilling('2026-11-27 21:00:00');
+    runBilling('2026-11-28 05:59:00');
+    runBilling('2026-11-28 06:00:00');
+
+    expect($draft->fresh())->sent_at->toBeNull()->closes_at->toBeNull()->paused_at->toBeNull()->status->toBe(InvoiceStatus::Draft);
+    Notification::assertNothingSent();
+    expect($client->invoices()->whereNotNull('closes_at')->whereNull('sent_at')->first())
+        ->service_period_start->toDateString()->toBe('2026-11-28');
+});
+
+test('a resumed draft sends at close', function () {
+    Notification::fake();
+    [$draft] = cycleWorkspace(invoice: ['paused_at' => '2026-11-20 12:00:00']);
+    addLine($draft);
+    $draft->resume();
+
+    runBilling('2026-11-28 05:59:00');
+
+    expect($draft->fresh()->sent_at)->not->toBeNull();
+});
+
 test('a draft with a payment but no lines is not deleted', function () {
     Notification::fake();
     [$draft] = cycleWorkspace();

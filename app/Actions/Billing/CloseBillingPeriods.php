@@ -35,6 +35,12 @@ class CloseBillingPeriods
             return;
         }
 
+        if ($invoice->paused_at !== null) {
+            $invoice->forceFill(['closes_at' => null, 'paused_at' => null])->save();
+
+            return;
+        }
+
         $invoice->takeMissingRecipientsFromClient();
 
         try {

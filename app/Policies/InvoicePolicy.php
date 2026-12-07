@@ -53,6 +53,20 @@ class InvoicePolicy
             && $invoice->lines()->exists();
     }
 
+    public function pause(User $user, Invoice $invoice): bool
+    {
+        return $this->manages($user, $invoice->organization)
+            && $invoice->isScheduledToSend()
+            && $invoice->paused_at === null;
+    }
+
+    public function resume(User $user, Invoice $invoice): bool
+    {
+        return $this->manages($user, $invoice->organization)
+            && $invoice->isScheduledToSend()
+            && $invoice->paused_at !== null;
+    }
+
     public function void(User $user, Invoice $invoice): bool
     {
         return $this->manages($user, $invoice->organization)

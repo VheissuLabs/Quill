@@ -66,11 +66,14 @@ export type Invoice = InvoiceListItem & {
     publicUrl?: string;
     sentAt: string | null;
     closesAt: string | null;
+    pausedAt: string | null;
     voidedAt: string | null;
     isEditable: boolean;
     canUpdate: boolean;
     canDelete: boolean;
     canSend: boolean;
+    canPause: boolean;
+    canResume: boolean;
     canVoid: boolean;
     canDuplicate: boolean;
     lines: InvoiceLine[];

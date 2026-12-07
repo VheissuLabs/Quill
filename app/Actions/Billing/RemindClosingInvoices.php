@@ -19,6 +19,7 @@ class RemindClosingInvoices
             ->whereNotNull('closes_at')
             ->whereNull('sent_at')
             ->whereNull('reminded_at')
+            ->whereNull('paused_at')
             ->where('status', '!=', InvoiceStatus::Void)
             ->where('closes_at', '>', $now)
             ->where('closes_at', '<=', $now->addHours(10))

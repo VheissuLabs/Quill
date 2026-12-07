@@ -8,6 +8,7 @@ use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Controllers\Billing\InvoiceDuplicateController;
 use App\Http\Controllers\Billing\InvoiceLineController;
 use App\Http\Controllers\Billing\InvoiceLineOrderController;
+use App\Http\Controllers\Billing\InvoicePauseController;
 use App\Http\Controllers\Billing\InvoicePaymentController;
 use App\Http\Controllers\Billing\InvoicePreviewController;
 use App\Http\Controllers\Billing\InvoiceSendController;
@@ -150,6 +151,8 @@ Route::prefix('{current_organization}')
             ->middlewareFor('destroy', 'can:delete,invoice');
         Route::get('invoices/{invoice}/preview', InvoicePreviewController::class)->can('view', 'invoice')->name('invoices.preview');
         Route::post('invoices/{invoice}/send', [InvoiceSendController::class, 'store'])->can('send', 'invoice')->name('invoices.send.store');
+        Route::post('invoices/{invoice}/pause', [InvoicePauseController::class, 'store'])->can('pause', 'invoice')->name('invoices.pause.store');
+        Route::delete('invoices/{invoice}/pause', [InvoicePauseController::class, 'destroy'])->can('resume', 'invoice')->name('invoices.pause.destroy');
         Route::post('invoices/{invoice}/void', [InvoiceVoidController::class, 'store'])->can('void', 'invoice')->name('invoices.void.store');
         Route::post('invoices/{invoice}/duplicate', [InvoiceDuplicateController::class, 'store'])->can('duplicate', 'invoice')->name('invoices.duplicate.store');
         Route::put('invoices/{invoice}/lines/order', [InvoiceLineOrderController::class, 'update'])->can('editLines', 'invoice')->name('invoices.lines.order.update');

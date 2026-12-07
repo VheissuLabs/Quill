@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Copy, Eye, Link2, Send, Trash2, Ban } from '@lucide/vue';
+import { Copy, Eye, Link2, Pause, Play, Send, Trash2, Ban } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import DatePicker from '@/components/DatePicker.vue';
 import ConfirmActionModal from '@/components/ConfirmActionModal.vue';
@@ -23,6 +23,10 @@ import {
 import { show as showClient } from '@/routes/clients';
 import { destroy, index, preview, show, update } from '@/routes/invoices';
 import { store as duplicate } from '@/routes/invoices/duplicate';
+import {
+    destroy as resumeInvoice,
+    store as pauseInvoice,
+} from '@/routes/invoices/pause';
 import { store as send } from '@/routes/invoices/send';
 import { store as voidInvoice } from '@/routes/invoices/void';
 import { edit as editProject } from '@/routes/projects';
@@ -76,6 +80,23 @@ const duplicateInvoice = () => {
             onFinish: () => (duplicating.value = false),
         },
     );
+};
+
+const pausing = ref(false);
+
+const togglePause = () => {
+    if (pausing.value) {
+        return;
+    }
+
+    pausing.value = true;
+
+    const target = props.invoice.pausedAt ? resumeInvoice : pauseInvoice;
+
+    router.visit(target([props.currentOrganization.slug, props.invoice.id]), {
+        preserveScroll: true,
+        onFinish: () => (pausing.value = false),
+    });
 };
 
 const recipient = computed(() => {
@@ -238,7 +259,13 @@ const money = (value: string) =>
                     class="text-muted-foreground text-sm"
                     data-test="invoice-sends-at"
                 >
-                    Sends automatically {{ sendsOn }} at {{ sendsAt }}
+                    <template v-if="invoice.pausedAt">
+                        Paused. It will not send automatically on
+                        {{ sendsOn }}.
+                    </template>
+                    <template v-else>
+                        Sends automatically {{ sendsOn }} at {{ sendsAt }}
+                    </template>
                 </p>
             </div>
 
@@ -274,6 +301,18 @@ const money = (value: string) =>
                     @click="duplicateInvoice"
                 >
                     <Copy /> Duplicate
+                </Button>
+                <Button
+                    v-if="invoice.canPause || invoice.canResume"
+                    variant="outline"
+                    data-test="invoice-pause-button"
+                    :disabled="pausing"
+                    @click="togglePause"
+                >
+                    <template v-if="invoice.pausedAt">
+                        <Play /> Resume
+                    </template>
+                    <template v-else> <Pause /> Pause </template>
                 </Button>
                 <Button
                     v-if="invoice.canVoid"

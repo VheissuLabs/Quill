@@ -513,6 +513,7 @@ namespace App\Models{
  * @property \Carbon\CarbonImmutable|null $sent_at
  * @property \Carbon\CarbonImmutable|null $voided_at
  * @property \Carbon\CarbonImmutable|null $closes_at
+ * @property \Carbon\CarbonImmutable|null $paused_at
  * @property \Carbon\CarbonImmutable|null $reminded_at
  * @property \Carbon\CarbonImmutable|null $created_at
  * @property \Carbon\CarbonImmutable|null $updated_at
@@ -553,6 +554,7 @@ namespace App\Models{
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice whereNumber($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice whereOrganizationId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice whereProjectId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice wherePausedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice wherePublicToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice whereRemindedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Invoice whereSentAt($value)

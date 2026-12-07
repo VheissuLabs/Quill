@@ -56,6 +56,7 @@ class Invoice extends Model
             'voided_at' => 'datetime',
             'closes_at' => 'datetime',
             'reminded_at' => 'datetime',
+            'paused_at' => 'datetime',
         ];
     }
 
@@ -193,6 +194,23 @@ class Invoice extends Model
             ?? $this->organization->billingSettings()->default_rate;
     }
 
+    public function isScheduledToSend(): bool
+    {
+        return $this->closes_at !== null
+            && $this->sent_at === null
+            && $this->status !== InvoiceStatus::Void;
+    }
+
+    public function pause(): void
+    {
+        $this->update(['paused_at' => now()]);
+    }
+
+    public function resume(): void
+    {
+        $this->update(['paused_at' => null]);
+    }
+
     public function isEditable(): bool
     {
         return $this->sent_at === null
@@ -228,7 +246,7 @@ class Invoice extends Model
             ->logOnly([
                 'number', 'status', 'client_id', 'contact_id', 'issue_date', 'due_date',
                 'tax_rate', 'discount_type', 'discount_value', 'deposit_type', 'deposit_value',
-                'subtotal', 'total', 'amount_paid', 'sent_at', 'voided_at',
+                'subtotal', 'total', 'amount_paid', 'sent_at', 'voided_at', 'paused_at',
             ])
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
