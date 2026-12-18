@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
+import { Download } from '@lucide/vue';
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
 import { Toaster } from '@/components/ui/sonner';
@@ -10,6 +11,7 @@ import EmailLink from '@/components/EmailLink.vue';
 
 const props = defineProps<{
     invoice: PublicInvoice;
+    pdfUrl: string;
     previewBackUrl?: string;
 }>();
 
@@ -91,11 +93,21 @@ const showDays = hasDatedLines(props.invoice.lines);
                         </p>
                     </div>
                 </div>
-                <div class="text-right">
+                <div class="flex flex-col items-end gap-2 text-right">
                     <h1 class="text-2xl font-semibold">{{ invoice.number }}</h1>
                     <p class="text-muted-foreground text-sm print:text-black">
                         {{ invoice.statusLabel }}
                     </p>
+                    <Button
+                        as-child
+                        variant="outline"
+                        size="sm"
+                        class="print:hidden"
+                    >
+                        <a :href="pdfUrl" data-test="public-invoice-pdf">
+                            <Download /> Download PDF
+                        </a>
+                    </Button>
                 </div>
             </header>
 

@@ -15,6 +15,7 @@ class InvoicePreviewController extends Controller
     {
         return Inertia::render('invoices/Public', [
             'invoice' => PublicInvoiceResource::make($invoice->load(['organization', 'client', 'contact', 'lines.issue.project', 'payments'])),
+            'pdfUrl' => route('invoices.pdf', ['current_organization' => $currentOrganization, 'invoice' => $invoice]),
             'previewBackUrl' => route('invoices.show', ['current_organization' => $currentOrganization, 'invoice' => $invoice]),
         ]);
     }

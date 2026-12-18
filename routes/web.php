@@ -10,11 +10,13 @@ use App\Http\Controllers\Billing\InvoiceLineController;
 use App\Http\Controllers\Billing\InvoiceLineOrderController;
 use App\Http\Controllers\Billing\InvoicePauseController;
 use App\Http\Controllers\Billing\InvoicePaymentController;
+use App\Http\Controllers\Billing\InvoicePdfController;
 use App\Http\Controllers\Billing\InvoicePreviewController;
 use App\Http\Controllers\Billing\InvoiceSendController;
 use App\Http\Controllers\Billing\InvoiceVoidController;
 use App\Http\Controllers\Billing\PublicInvoiceController;
 use App\Http\Controllers\Billing\PublicInvoicePaymentController;
+use App\Http\Controllers\Billing\PublicInvoicePdfController;
 use App\Http\Controllers\Billing\SquareWebhookController;
 use App\Http\Controllers\Billing\WorkTypeController;
 use App\Http\Controllers\ClearNotificationsController;
@@ -93,6 +95,7 @@ use Spatie\Permission\Models\Role;
 Route::get('/', HomeController::class)->name('home');
 
 Route::get('invoice/{invoice:public_token}', [PublicInvoiceController::class, 'show'])->middleware(DiscourageIndexing::class)->name('invoices.public');
+Route::get('invoice/{invoice:public_token}/pdf', PublicInvoicePdfController::class)->middleware([DiscourageIndexing::class, 'throttle:30,1'])->name('invoices.public.pdf');
 Route::post('invoice/{invoice:public_token}/pay', [PublicInvoicePaymentController::class, 'store'])->middleware('throttle:10,1')->name('invoices.public.pay');
 
 Route::post('webhooks/resend', ResendWebhookController::class)
@@ -149,6 +152,7 @@ Route::prefix('{current_organization}')
             ->middlewareFor('show', 'can:view,invoice')
             ->middlewareFor('update', 'can:update,invoice')
             ->middlewareFor('destroy', 'can:delete,invoice');
+        Route::get('invoices/{invoice}/pdf', InvoicePdfController::class)->can('view', 'invoice')->name('invoices.pdf');
         Route::get('invoices/{invoice}/preview', InvoicePreviewController::class)->can('view', 'invoice')->name('invoices.preview');
         Route::post('invoices/{invoice}/send', [InvoiceSendController::class, 'store'])->can('send', 'invoice')->name('invoices.send.store');
         Route::post('invoices/{invoice}/pause', [InvoicePauseController::class, 'store'])->can('pause', 'invoice')->name('invoices.pause.store');

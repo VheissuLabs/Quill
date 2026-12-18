@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Copy, Eye, Link2, Pause, Play, Send, Trash2, Ban } from '@lucide/vue';
+import {
+    Ban,
+    Copy,
+    Download,
+    Eye,
+    Link2,
+    Pause,
+    Play,
+    Send,
+    Trash2,
+} from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import DatePicker from '@/components/DatePicker.vue';
 import ConfirmActionModal from '@/components/ConfirmActionModal.vue';
@@ -21,7 +31,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { show as showClient } from '@/routes/clients';
-import { destroy, index, preview, show, update } from '@/routes/invoices';
+import { destroy, index, pdf, preview, show, update } from '@/routes/invoices';
 import { store as duplicate } from '@/routes/invoices/duplicate';
 import {
     destroy as resumeInvoice,
@@ -283,6 +293,14 @@ const money = (value: string) =>
                         data-test="invoice-preview-button"
                     >
                         <Eye /> Preview
+                    </a>
+                </Button>
+                <Button as-child variant="outline">
+                    <a
+                        :href="pdf([currentOrganization.slug, invoice.id]).url"
+                        data-test="invoice-pdf-button"
+                    >
+                        <Download /> PDF
                     </a>
                 </Button>
                 <Button

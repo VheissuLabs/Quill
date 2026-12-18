@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Actions\Billing\RenderInvoicePdf;
 use App\Models\Invoice;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -41,7 +42,8 @@ class InvoiceSent extends Notification implements ShouldQueue
             ->from(config('mail.from.address'), $organization->name)
             ->subject(__('Invoice :number from :organization', ['number' => $this->invoice->number, 'organization' => $organization->name]))
             ->view('mail.invoice-sent', $data)
-            ->text('mail.invoice-sent-text', $data);
+            ->text('mail.invoice-sent-text', $data)
+            ->attachData(app(RenderInvoicePdf::class)->handle($this->invoice)->output(), $this->invoice->pdfFilename(), ['mime' => 'application/pdf']);
 
         foreach ($this->invoice->cc_emails ?? [] as $address) {
             $message->cc($address);

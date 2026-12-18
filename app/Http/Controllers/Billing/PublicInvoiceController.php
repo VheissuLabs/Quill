@@ -24,6 +24,7 @@ class PublicInvoiceController extends Controller
 
         return Inertia::render('invoices/Public', [
             'invoice' => PublicInvoiceResource::make($invoice->load(['organization', 'client', 'contact', 'lines.issue.project', 'payments'])),
+            'pdfUrl' => route('invoices.public.pdf', $invoice->public_token),
         ]);
     }
 }

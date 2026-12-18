@@ -218,6 +218,11 @@ class Invoice extends Model
             && $this->status !== InvoiceStatus::Void;
     }
 
+    public function pdfFilename(): string
+    {
+        return "{$this->number}.pdf";
+    }
+
     public function publicUrl(): string
     {
         return route('invoices.public', $this->public_token);
