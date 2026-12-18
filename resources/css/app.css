@@ -170,6 +170,14 @@
     body {
         @apply bg-background text-foreground;
     }
+    input[type='number'] {
+        -moz-appearance: textfield;
+    }
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
 }
 
 /* The editor's placeholder sits in the first line, where the caret already is. */
